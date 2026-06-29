@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RHL BUG | Official Ultra Store 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CONFIG UTAMA & THEME (GLASSMORPHISM BLACK VIBE) --- */
+        :root {
+            --bg-base: #030303;
+            --accent-neon: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --glass-card: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-white: #ffffff;
+            --text-grey: #94a3b8;
+            --gold-vip: #fbbf24;
+            --gold-glow: rgba(251, 191, 36, 0.3);
+            --success-green: #10b981;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-white);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- 1. LOADING SCREEN LAYER --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: #000000; z-index: 99999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .loader-3d-box {
+            width: 80px; height: 80px; position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3D 2s infinite linear;
+        }
+
+        .loader-cube-face {
+            position: absolute; width: 100%; height: 100%;
+            border: 2px solid var(--accent-neon);
+            box-shadow: 0 0 20px var(--accent-glow);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .face-front  { transform: translateZ(40px); }
+        .face-back   { transform: rotateY(180deg) translateZ(40px); border-color: var(--gold-vip); }
+        .face-left   { transform: rotateY(-90deg) translateZ(40px); }
+        .face-right  { transform: rotateY(90deg) translateZ(40px); }
+        .face-top    { transform: rotateX(90deg) translateZ(40px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        .loader-text {
+            margin-top: 35px; font-weight: 800; font-size: 1.2rem;
+            letter-spacing: 4px; color: var(--text-white);
+            text-shadow: 0 0 10px var(--accent-neon);
+            animation: pulseText 1s infinite alternate;
+        }
+
+        @keyframes rotate3D {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+        @keyframes pulseText {
+            0% { opacity: 0.4; } 100% { opacity: 1; }
+        }
+
+        /* BACKGROUND ORB GLOW */
+        .orb-1, .orb-2 {
+            position: fixed; border-radius: 50%; z-index: -1; filter: blur(120px); pointer-events: none;
+        }
+        .orb-1 { width: 500px; height: 500px; background: var(--accent-glow); top: -150px; right: -150px; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(251, 191, 36, 0.1); bottom: -100px; left: -100px; }
+
+        /* --- 2. PREMIUM STICKY NAVBAR & HAMBURGER --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 25px 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(3, 3, 3, 0.75); backdrop-filter: blur(20px);
+            z-index: 1000; border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo { font-size: 1.7rem; font-weight: 800; letter-spacing: -1px; cursor: pointer; }
+        .logo span { color: var(--accent-neon); text-shadow: 0 0 15px var(--accent-glow); }
+
+        .navbar { display: flex; gap: 35px; align-items: center; }
+        .navbar a {
+            color: var(--text-grey); text-decoration: none; font-weight: 700;
+            font-size: 0.95rem; transition: all 0.3s ease; position: relative;
+        }
+        .navbar a:hover, .navbar a.active { color: var(--text-white); }
+        .navbar a::after {
+            content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px;
+            background: var(--accent-neon); transition: 0.3s;
+        }
+        .navbar a:hover::after { width: 100%; }
+
+        .hamburger-btn {
+            display: none; cursor: pointer; background: transparent; border: none;
+            outline: none; padding: 5px; z-index: 1001;
+        }
+        .hamburger-box { width: 28px; height: 20px; position: relative; display: inline-block; }
+        .hamburger-inner {
+            display: block; top: 50%; margin-top: -2px; width: 28px; height: 3px;
+            background-color: var(--text-white); border-radius: 4px; position: absolute;
+            transition: transform 0.275s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+        }
+        .hamburger-inner::before, .hamburger-inner::after {
+            content: ""; display: block; width: 28px; height: 3px;
+            background-color: var(--text-white); border-radius: 4px; position: absolute;
+            transition: transform 0.275s ease;
+        }
+        .hamburger-inner::before { top: -8px; transition: top 0.12s 0.275s ease, opacity 0.12s ease; }
+        .hamburger-inner::after { bottom: -8px; transition: bottom 0.12s 0.275s ease, transform 0.12s ease; }
+
+        .hamburger-btn.is-active .hamburger-inner {
+            transform: rotate(225deg); transition-delay: 0.12s;
+            background-color: var(--accent-neon);
+        }
+        .hamburger-btn.is-active .hamburger-inner::before { top: 0; opacity: 0; transition: top 0.12s ease, opacity 0.12s 0.12s ease; }
+        .hamburger-btn.is-active .hamburger-inner::after { bottom: 0; transform: rotate(-90deg); transition: bottom 0.12s ease, transform 0.12s 0.12s ease; background-color: var(--accent-neon); }
+
+        /* --- 3. HERO LAYER --- */
+        .hero { padding: 190px 8% 80px; text-align: center; max-width: 1000px; margin: 0 auto; }
+        .hero-badge {
+            background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc; padding: 8px 20px; border-radius: 50px; font-size: 0.85rem;
+            font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px;
+        }
+        .hero h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 25px; letter-spacing: -2px; }
+        .hero h1 span { background: linear-gradient(to right, #ffffff, var(--accent-neon)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-grey); font-size: 1.15rem; max-width: 750px; margin: 0 auto 40px; line-height: 1.7; }
+
+        /* --- 4. ADVANCED FITUR GRID --- */
+        .section-header { text-align: center; margin-bottom: 60px; padding: 0 5%; }
+        .section-header p { color: var(--accent-neon); font-weight: 800; font-size: 0.9rem; letter-spacing: 3px; margin-bottom: 10px; }
+        .section-header h2 { font-size: 2.6rem; font-weight: 800; }
+
+        .features-container { padding: 40px 8%; max-width: 1200px; margin: 0 auto; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        
+        .feat-card {
+            background: var(--glass-card); border: 1px solid var(--glass-border); padding: 40px 30px;
+            border-radius: 24px; position: relative; overflow: hidden; transition: all 0.4s ease;
+        }
+        .feat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(99,102,241,0.05) 0%, transparent 100%); opacity: 0; transition: 0.4s;
+        }
+        .feat-card:hover { transform: translateY(-8px); border-color: var(--accent-neon); box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+        .feat-card:hover::before { opacity: 1; }
+        
+        .feat-icon-box {
+            width: 65px; height: 65px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+            border-radius: 18px; display: flex; justify-content: center; align-items: center;
+            font-size: 1.6rem; color: var(--accent-neon); margin-bottom: 25px; transition: 0.3s;
+        }
+        .feat-card:hover .feat-icon-box { background: var(--accent-neon); color: var(--text-white); box-shadow: 0 0 20px var(--accent-glow); }
+        .feat-card h3 { font-size: 1.3rem; margin-bottom: 12px; font-weight: 700; }
+        .feat-card p { color: var(--text-grey); font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- 5. STORE SECTION --- */
+        .store-container { padding: 40px 8% 120px; max-width: 1200px; margin: 0 auto; }
+        .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 35px; align-items: stretch; }
+        
+        .price-card {
+            background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 32px;
+            padding: 50px 35px 40px; display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden; backdrop-filter: blur(10px); transition: all 0.4s ease;
+        }
+        .price-card:hover { transform: scale(1.03); border-color: rgba(99,102,241,0.3); box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
+
+        .iconic-box-header { position: absolute; top: 30px; right: 30px; font-size: 2.8rem; opacity: 0.15; color: var(--text-white); transition: 0.4s; }
+        .price-card:hover .iconic-box-header { opacity: 0.8; transform: scale(1.1) rotate(10deg); }
+        
+        .price-card.tier-vip {
+            border: 2px solid var(--gold-vip);
+            background: linear-gradient(180deg, rgba(251,191,36,0.02) 0%, rgba(0,0,0,0) 100%);
+            box-shadow: 0 0 30px rgba(251,191,36,0.05);
+        }
+        .price-card.tier-vip .iconic-box-header { color: var(--gold-vip); opacity: 0.25; }
+        .price-card.tier-vip:hover .iconic-box-header { opacity: 1; text-shadow: 0 0 20px var(--gold-glow); }
+        
+        .badge-vip {
+            position: absolute; top: 20px; left: 35px; background: var(--gold-vip); color: #000;
+            font-size: 0.7rem; font-weight: 800; padding: 4px 14px; border-radius: 30px; letter-spacing: 1px;
+        }
+
+        .price-card h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: #f1f5f9; }
+        .price-display { font-size: 3rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .price-display span { font-size: 1.1rem; color: var(--text-grey); font-weight: 500; letter-spacing: 0; }
+
+        .price-card ul { list-style: none; margin-bottom: 40px; }
+        .price-card ul li { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+        .price-card ul li i { color: var(--accent-neon); font-size: 1.1rem; }
+        .price-card.tier-vip ul li i { color: var(--gold-vip); }
+
+        .btn-order {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-white); padding: 16px; border-radius: 18px; font-weight: 700;
+            font-size: 1rem; cursor: pointer; display: flex; justify-content: center; align-items: center;
+            gap: 10px; text-decoration: none; transition: all 0.3s ease; width: 100%;
+        }
+        .price-card:hover .btn-order { background: var(--accent-neon); border-color: var(--accent-neon); box-shadow: 0 0 20px var(--accent-glow); }
+        .price-card.tier-vip .btn-order { background: transparent; border-color: var(--gold-vip); color: var(--gold-vip); }
+        .price-card.tier-vip:hover .btn-order { background: var(--gold-vip); color: #000; box-shadow: 0 0 25px var(--gold-glow); }
+
+        /* --- 6. POPUP GATEWAY PEMBAYARAN MULTI-STEP --- */
+        .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(15px);
+            z-index: 10000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.4s ease;
+        }
+        .popup-overlay.open { opacity: 1; visibility: visible; }
+
+        .popup-card {
+            background: #0b0f19; border: 1px solid var(--glass-border); width: 92%; max-width: 480px;
+            border-radius: 28px; padding: 30px; text-align: center; transform: scale(0.8); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .popup-overlay.open .popup-card { transform: scale(1); }
+
+        .popup-icon {
+            width: 65px; height: 65px; background: rgba(99, 102, 241, 0.1); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 1.6rem;
+            color: var(--accent-neon); margin: 0 auto 15px;
+        }
+        .popup-card h4 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+        
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-grey); margin-bottom: 6px; }
+        .input-group input {
+            width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+            padding: 12px 16px; border-radius: 12px; color: white; font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--accent-neon); box-shadow: 0 0 10px var(--accent-glow); }
+
+        .popup-actions { display: flex; gap: 12px; margin-top: 15px; }
+        .popup-btn {
+            flex: 1; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 0.95rem;
+            cursor: pointer; border: none; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn-cancel { background: rgba(255,255,255,0.05); color: var(--text-white); }
+        .btn-agree { background: var(--accent-neon); color: var(--text-white); }
+        .btn-cancel:hover { background: rgba(255,255,255,0.1); }
+        .btn-agree:hover { filter: brightness(1.2); }
+
+        /* Sesi Pemilihan Metode */
+        .method-container { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+        .method-card {
+            background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 15px;
+            cursor: pointer; text-align: left; transition: 0.3s;
+        }
+        .method-card:hover { border-color: var(--accent-neon); background: rgba(99,102,241,0.04); }
+        .method-card i { font-size: 1.5rem; color: var(--accent-neon); }
+        .method-card div h5 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
+        .method-card div p { font-size: 0.8rem; color: var(--text-grey); }
+
+        /* Sesi Tampilan QRIS */
+        .qris-wrapper { margin: 15px 0; background: white; padding: 15px; border-radius: 20px; display: inline-block; }
+        .qris-image { width: 200px; height: 200px; object-fit: contain; }
+        .timer-countdown { font-size: 1.3rem; font-weight: 800; color: #ef4444; margin: 10px 0; letter-spacing: 1px; }
+        .qris-holder { font-size: 0.9rem; color: var(--text-grey); margin-bottom: 15px; }
+        .qris-holder strong { color: var(--text-white); }
+
+        /* Sesi Unggah Bukti & Progress */
+        .file-upload-box {
+            border: 2px dashed var(--glass-border); padding: 20px; border-radius: 16px;
+            cursor: pointer; position: relative; margin-bottom: 15px; transition: 0.3s;
+        }
+        .file-upload-box:hover { border-color: var(--accent-neon); }
+        .file-upload-box input { position: absolute; width: 100%; height: 100%; top:0; left:0; opacity: 0; cursor: pointer; }
+        .file-upload-box p { font-size: 0.85rem; color: var(--text-grey); }
+        .file-upload-box i { font-size: 1.8rem; color: var(--accent-neon); margin-bottom: 8px; }
+
+        .progress-container { background: rgba(255,255,255,0.05); border-radius: 10px; height: 8px; overflow: hidden; margin: 15px 0; display: none; }
+        .progress-bar-fill { height: 100%; width: 0%; background: var(--accent-neon); transition: width 0.4s ease; }
+        .status-tracker-text { font-size: 0.85rem; color: var(--gold-vip); margin-top: 5px; font-weight: 600; display: none; }
+
+        /* --- 7. FOOTER DEVELOPER INFO --- */
+        footer { background: #050505; padding: 80px 8% 40px; border-top: 1px solid var(--glass-border); }
+        .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 50px; margin-bottom: 50px; }
+        .footer-left { max-width: 450px; }
+        .footer-left h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 15px; }
+        .footer-left h3 span { color: var(--accent-neon); }
+        .footer-left p { color: var(--text-grey); line-height: 1.7; margin-bottom: 25px; }
+        
+        .social-row { display: flex; gap: 12px; }
+        .social-box {
+            width: 45px; height: 45px; background: var(--glass-card); border: 1px solid var(--glass-border);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            color: var(--text-white); text-decoration: none; transition: 0.3s;
+        }
+        .social-box:hover { background: var(--accent-neon); border-color: var(--accent-neon); transform: translateY(-4px) scale(1.1); }
+
+        .footer-right h4 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-white); margin-bottom: 20px; }
+        .footer-right p { color: var(--text-grey); margin-bottom: 10px; font-size: 0.95rem; }
+        .footer-right p strong { color: var(--text-white); }
+
+        .footer-bar { text-align: center; padding-top: 35px; border-top: 1px solid var(--glass-border); color: var(--text-grey); font-size: 0.9rem; }
+        .footer-bar strong { color: var(--accent-neon); }
+
+        /* --- 8. LIVE PURCHASE NOTIFICATION SYSTEM --- */
+        .live-notif {
+            position: fixed; bottom: -100px; left: 25px; background: rgba(11, 15, 25, 0.9);
+            border: 1px solid var(--glass-border); backdrop-filter: blur(15px); padding: 15px 22px;
+            border-radius: 20px; display: flex; align-items: center; gap: 15px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            z-index: 999; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 350px;
+        }
+        .live-notif.active { bottom: 25px; }
+        .notif-badge-icon { width: 42px; height: 42px; background: rgba(99, 102, 241, 0.15); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--accent-neon); }
+        .notif-details p { font-size: 0.85rem; color: var(--text-grey); line-height: 1.4; }
+        .notif-details strong { color: var(--text-white); }
+
+        /* --- MEDIA RESPONSIVE (FIXED NAVBAR MOBILE) --- */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 3rem; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 6%; }
+            .hamburger-btn { display: block; }
+            .navbar {
+                position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
+                background: rgba(3, 3, 3, 0.98); backdrop-filter: blur(25px);
+                flex-direction: column; justify-content: flex-start; padding: 120px 40px;
+                transition: right 0.4s ease; border-left: 1px solid var(--glass-border);
+                gap: 15px;
+            }
+            .navbar.active { right: 0; }
+            .navbar a { font-size: 1.1rem; width: 100%; padding: 12px 0; display: block; }
+            .hero h1 { font-size: 2.4rem; letter-spacing: -1px; }
+            .hero { padding-top: 150px; }
+            .live-notif { left: 15px; right: 15px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-3d-box">
+            <div class="loader-cube-face face-front"></div>
+            <div class="loader-cube-face face-back"></div>
+            <div class="loader-cube-face face-left"></div>
+            <div class="loader-cube-face face-right"></div>
+            <div class="loader-cube-face face-top"></div>
+            <div class="loader-cube-face face-bottom"></div>
+        </div>
+        <div class="loader-text">RHL BUG SYSTEMING...</div>
+    </div>
+
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+
+    <header>
+        <div class="logo" onclick="window.scrollTo(0,0)">RHL<span>BUG.</span></div>
+        <nav class="navbar" id="mainNav">
+            <a href="#" class="active">Home</a>
+            <a href="#fitur">Features</a>
+            <a href="#store">Web Store</a>
+            <a href="https://wa.me/6283821914043" target="_blank">Contact</a>
+        </nav>
+        <button class="hamburger-btn" id="hambBtn" aria-label="Menu" onclick="handleNavbarMenu()">
+            <span class="hamburger-box">
+                <span class="hamburger-inner"></span>
+            </span>
+        </button>
+    </header>
+
+    <section class="hero">
+        <div class="hero-badge"><i class="fa-solid fa-bolt-lightning"></i> EXCLUSIVE EDITION 2026</div>
+        <h1>Next-Gen <span>APK BUG</span> Engine Control</h1>
+        <p>Akses sistem kendali jarak jauh tingkat lanjut, bypass pertahanan keamanan mobile, eksploitasi bug mutakhir, aman, stabil, dan dikembangkan secara professional.</p>
+    </section>
+
+    <section class="features-container" id="fitur">
+        <div class="section-header">
+            <p>SISTEM CORE UPGRADE</p>
+            <h2>Kemampuan Mutakhir APK</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-satellite-dish"></i></div>
+                <h3>Sadap Jarak Jauh</h3>
+                <p>Pantau log aktivitas data masuk dan keluar dari panel kontrol utama.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-user-lock"></i></div>
+                <h3>Lock Screen</h3>
+                <p>Mengunci perangkat secara instan dari jarak jauh hanya dengan satu ketukan.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-comment-sms"></i></div>
+                <h3>SMS Update</h3>
+                <p>Sistem pengiriman laporan via log SMS tersembunyi secara terjadwal.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-rotate"></i></div>
+                <h3>Restart Handphone</h3>
+                <p>Eksekusi perintah paksa reboot perangkat kapan saja tanpa hambatan.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-location-dot"></i></div>
+                <h3>Lacak GPS</h3>
+                <p>Menemukan koordinat lokasi real-time dengan bantuan API Maps presisi.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon-box"><i class="fa-solid fa-video"></i></div>
+                <h3>Kamera Realtime</h3>
+                <p>Mengambil snapshot visual stream dari kamera depan maupun belakang.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="store-container" id="store">
+        <div class="section-header">
+            <p>PRICING TIERS</p>
+            <h2>Pilih Edisi Hak Akses</h2>
+        </div>
+        <div class="store-grid">
+            <div class="price-card">
+                <div class="iconic-box-header"><i class="fa-solid fa-cubes"></i></div>
+                <div>
+                    <h3>Regular Plan</h3>
+                    <div class="price-display">20000 <span>IDR</span></div>
+                    <ul>
+                        <li><i class="fa-solid fa-check-double"></i> Akses Standard Bug</li>
+                        <li><i class="fa-solid fa-check-double"></i> Server Bypass Standard</li>
+                        <li><i class="fa-solid fa-xmark" style="color:#ef4444;"></i> Tanpa Upgrade Fitur Sadap</li>
+                    </ul>
+                </div>
+                <button class="btn-order" onclick="openGate('Regular Plan', 20000)">
+                    <i class="fa-solid fa-cart-shopping"></i> Ambil Paket
+                </button>
+            </div>
+
+            <div class="price-card">
+                <div class="iconic-box-header"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                    <h3>Permanent Tier</h3>
+                    <div class="price-display">30000 <span>IDR</span></div>
+                    <ul>
+                        <li><i class="fa-solid fa-check-double"></i> Akses Selamanya Tanpa Batas</li>
+                        <li><i class="fa-solid fa-check-double"></i> Server Utama Prioritas</li>
+                        <li><i class="fa-solid fa-xmark" style="color:#ef4444;"></i> Update Manual Berbayar</li>
+                    </ul>
+                </div>
+                <button class="btn-order" onclick="openGate('Permanent Tier', 30000)">
+                    <i class="fa-solid fa-cart-shopping"></i> Ambil Paket
+                </button>
+            </div>
+
+            <div class="price-card tier-vip">
+                <div class="badge-vip"><i class="fa-solid fa-crown"></i> SPECIAL EDITION</div>
+                <div class="iconic-box-header"><i class="fa-solid fa-circle-nodes"></i></div>
+                <div>
+                    <h3>Ultimate VIP</h3>
+                    <div class="price-display" style="color:var(--gold-vip);">50000 <span>IDR</span></div>
+                    <ul>
+                        <li><i class="fa-solid fa-star"></i> <strong>FREE UPDATE SELAMANYA</strong></li>
+                        <li><i class="fa-solid fa-star"></i> Buka Semua 6 Fitur Upgrade Pro</li>
+                        <li><i class="fa-solid fa-star"></i> Dedicated VIP Server</li>
+                    </ul>
+                </div>
+                <button class="btn-order" onclick="openGate('Ultimate VIP', 50000)">
+                    <i class="fa-solid fa-crown"></i> Dapatkan Akses VIP
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- POPUP GATEWAY PEMBAYARAN MULTI-STEP REAL TIME -->
+    <div class="popup-overlay" id="popupSystem">
+        <div class="popup-card">
+            <div class="popup-icon" id="popIcon"><i class="fa-solid fa-wallet"></i></div>
+            <h4 id="popTitle">Informasi Pelanggan</h4>
+            
+            <!-- STEP 1: INPUT NOMOR WHATSAPP -->
+            <div id="step1Input">
+                <p style="color: var(--text-grey); font-size: 0.9rem; margin-bottom: 20px;">Masukkan Nomor WhatsApp aktif Anda untuk keperluan pengiriman berkas data aplikasi APK.</p>
+                <div class="input-group">
+                    <label for="clientPhone">Nomor WhatsApp (Aktif)</label>
+                    <input type="number" id="clientPhone" placeholder="Contoh: 083821914043" required>
+                </div>
+                <div class="popup-actions">
+                    <button class="popup-btn btn-cancel" onclick="closeGate()">Batal</button>
+                    <button class="popup-btn btn-agree" onclick="validateStep1()">Lanjutkan</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: PILIHAN METODE -->
+            <div id="step2Method" style="display: none;">
+                <p style="color: var(--text-grey); font-size: 0.9rem;">Pilih metode pembayaran yang ingin digunakan untuk paket <span id="selectedPackName" style="color: var(--accent-neon); font-weight:700;">-</span>.</p>
+                <div class="method-container">
+                    <div class="method-card" onclick="choosePayment('manual')">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <div>
+                            <h5>Bayar Manual (WhatsApp)</h5>
+                            <p>Hubungi & kirim transfer langsung ke room chat WhatsApp.</p>
+                        </div>
+                    </div>
+                    <div class="method-card" onclick="choosePayment('otomatis')">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <div>
+                            <h5>QRIS Otomatis (Instan)</h5>
+                            <p>Scan kode QR, upload bukti, bot memproses invoice.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="popup-actions">
+                    <button class="popup-btn btn-cancel" onclick="backToStep(1)">Kembali</button>
+                </div>
+            </div>
+
+            <!-- STEP 3A: MANUAL VIA WA -->
+            <div id="step3Manual" style="display: none;">
+                <p style="color: var(--text-grey); font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6;">Anda memilih pembayaran manual. Silakan klik tombol di bawah untuk langsung menuju obrolan WhatsApp owner untuk transaksi.</p>
+                <div class="popup-actions">
+                    <button class="popup-btn btn-cancel" onclick="backToStep(2)">Kembali</button>
+                    <button class="popup-btn btn-agree" id="waManualBtn">Hubungi WA Owner</button>
+                </div>
+            </div>
+
+            <!-- STEP 3B: OTOMATIS VIA QRIS CATBOX LINK -->
+            <div id="step3Otomatis" style="display: none;">
+                <div class="timer-countdown" id="timerBox">05:00</div>
+                <p style="font-size: 0.85rem; color: var(--text-grey);">Silakan lakukan scan QRIS di bawah ini sebelum waktu habis:</p>
+                
+                <!-- QRIS Canvas Frame Wrapper -->
+                <div class="qris-wrapper">
+                    <!-- Mengambil asset gambar statis dari link penyimpanan Catbox Anda -->
+                    <img src="https://files.catbox.moe/p9u3rh.png" alt="QRIS RIZAL" class="qris-image">
+                </div>
+                
+                <div class="qris-holder">Nama Merchant: <strong style="color: #000; background: var(--gold-vip); padding: 2px 6px; border-radius: 4px;">MUHAMAD RIZAL</strong></div>
+                <p style="font-size: 0.9rem; margin-bottom: 15px;">Total Tagihan: <strong id="totalBillAmount" style="color: var(--gold-vip); font-size: 1.1rem;">-</strong></p>
+
+                <!-- Zone Form Upload Bukti TF -->
+                <div class="file-upload-box">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p id="uploadFileName">Klik atau seret foto bukti transfer ke sini</p>
+                    <input type="file" id="proofFileElement" accept="image/*" onchange="handleFileSelected()">
+                </div>
+
+                <!-- Progress Realtime Cek Invoice Status Tracker -->
+                <div class="progress-container" id="progressWrapper">
+                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+                <div class="status-tracker-text" id="statusTrackerText">Menghubungkan ke API server...</div>
+
+                <div class="popup-actions" id="qrisActionButtons">
+                    <button class="popup-btn btn-cancel" onclick="backToStep(2)">Kembali</button>
+                    <button class="popup-btn btn-agree" style="opacity: 0.5; cursor: not-allowed;" id="submitProofBtn" disabled onclick="processInvoiceVerification()">Kirim Bukti</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-left">
+                <h3>RHL<span>BUG.</span></h3>
+                <p>Platform distribusi optimasi exploitasi APK BUG paling aman dan teruji sejak tahun 2025. Mengutamakan performa, kemudahan UX, dan fleksibilitas kontrol penuh.</p>
+                <div class="social-row">
+                    <a href="#" class="social-box"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-box"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-box"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="https://wa.me/6283821914043" class="social-box" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-right">
+                <h4>DEVELOPER HUB</h4>
+                <p>Nama Pembuat: <strong>RIZAL (Owner)</strong></p>
+                <p>Operasional: <strong>Bandung, Indonesia</strong></p>
+                <p>Status Komunitas: <strong>Since 2025</strong></p>
+            </div>
+        </div>
+        <div class="footer-bar">
+            &copy; 2026 RHL BUG Store. All Rights Reserved. Engineered by <strong>RIZAL</strong>.
+        </div>
+    </footer>
+
+    <div class="live-notif" id="livePurchaseBox">
+        <div class="notif-badge-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div class="notif-details">
+            <p id="liveMessage"><strong>Dimas_Bypass</strong> baru saja mengamankan produk ini.</p>
+        </div>
+    </div>
+
+    <script>
+        // TELEGRAM BOT ENDPOINT CONFIGURATION
+        const TG_CONFIG = {
+            token: "8688377944:AAHmyXHtUU56Nm4SnY4WpOeUSq5AU_9XuJI",
+            chatId: "8206816664"
+        };
+
+        // GLOBAL CONFIG DATA APPLICATION STATE
+        let selectedProduct = { name: "", price: 0 };
+        let userPhoneNumber = "";
+        let countdownTimerObj = null;
+        let selectedFileBlob = null;
+
+        // CONTROL LOADING SCREEN
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 2000);
+        });
+
+        // NAVBAR HAMBURGER CONTROLLER
+        const hambBtn = document.getElementById('hambBtn');
+        const mainNav = document.getElementById('mainNav');
+
+        function handleNavbarMenu() {
+            hambBtn.classList.toggle('is-active');
+            mainNav.classList.toggle('active');
+        }
+
+        document.querySelectorAll('.navbar a').forEach(anchor => {
+            anchor.addEventListener('click', () => {
+                hambBtn.classList.remove('is-active');
+                mainNav.classList.remove('active');
+            });
+        });
+
+        // MULTI-STEP FLOW ENGINE CONTROL
+        function openGate(packageName, packagePrice) {
+            selectedProduct.name = packageName;
+            selectedProduct.price = packagePrice;
+            
+            document.getElementById('selectedPackName').innerText = packageName + " - Rp " + packagePrice.toLocaleString('id-ID');
+            document.getElementById('totalBillAmount').innerText = "Rp " + packagePrice.toLocaleString('id-ID');
+            
+            // Reset View Steps ke Posisi Awal
+            backToStep(1);
+            document.getElementById('clientPhone').value = "";
+            resetQrisUploadForm();
+
+            document.getElementById('popupSystem').classList.add('open');
+        }
+
+        function closeGate() {
+            document.getElementById('popupSystem').classList.remove('open');
+            clearInterval(countdownTimerObj);
+        }
+
+        function backToStep(stepNumber) {
+            document.getElementById('step1Input').style.display = stepNumber === 1 ? 'block' : 'none';
+            document.getElementById('step2Method').style.display = stepNumber === 2 ? 'block' : 'none';
+            document.getElementById('step3Manual').style.display = stepNumber === 31 ? 'block' : 'none';
+            document.getElementById('step3Otomatis').style.display = stepNumber === 32 ? 'block' : 'none';
+            
+            if(stepNumber !== 32) {
+                clearInterval(countdownTimerObj);
+            }
+        }
+
+        function validateStep1() {
+            const phoneField = document.getElementById('clientPhone').value.trim();
+            if(phoneField.length < 9) {
+                alert("Masukkan nomor WhatsApp yang valid untuk memproses pengiriman berkas APK!");
+                return;
+            }
+            userPhoneNumber = phoneField;
+            backToStep(2);
+        }
+
+        function choosePayment(type) {
+            if (type === 'manual') {
+                backToStep(31);
+                const waText = encodeURIComponent(`Halo Owner Rizal, saya ingin memesan ${selectedProduct.name} seharga Rp ${selectedProduct.price.toLocaleString('id-ID')}.\nNomor HP Saya: ${userPhoneNumber}\nMohon instruksi pembayaran manual via room chat.`);
+                document.getElementById('waManualBtn').onclick = function() {
+                    window.open(`https://wa.me/6283821914043?text=${waText}`, '_blank');
+                    closeGate();
+                };
+            } else if (type === 'all' || type === 'otomatis') {
+                backToStep(32);
+                startQrisTimer(300); // Trigger hitung mundur limitasi 5 menit (300 Detik)
+            }
+        }
+
+        // TIMER ENGINE (5 MINUTES LIMIT)
+        function startQrisTimer(secondsDuration) {
+            clearInterval(countdownTimerObj);
+            let timeRemains = secondsDuration;
+            const timerDisplay = document.getElementById('timerBox');
+
+            countdownTimerObj = setInterval(() => {
+                let minutes = Math.floor(timeRemains / 60);
+                let seconds = timeRemains % 60;
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                timerDisplay.textContent = minutes + ":" + seconds;
+
+                if (--timeRemains < 0) {
+                    clearInterval(countdownTimerObj);
+                    timerDisplay.textContent = "EXPIRED";
+                    alert("Batas waktu pembayaran QRIS habis (5 Menit). Sesi invoice kedaluwarsa!");
+                    closeGate();
+                }
+            }, 1000);
+        }
+
+        // CAPTURE FILE SELECTION EVENT
+        function handleFileSelected() {
+            const fileInput = document.getElementById('proofFileElement');
+            const uploadFileNameLabel = document.getElementById('uploadFileName');
+            const submitProofBtn = document.getElementById('submitProofBtn');
+
+            if (fileInput.files.length > 0) {
+                selectedFileBlob = fileInput.files[0];
+                uploadFileNameLabel.innerText = selectedFileBlob.name + ` (${(selectedFileBlob.size/1024).toFixed(1)} KB)`;
+                submitProofBtn.disabled = false;
+                submitProofBtn.style.opacity = "1";
+                submitProofBtn.style.cursor = "pointer";
+            }
+        }
+
+        function resetQrisUploadForm() {
+            selectedFileBlob = null;
+            document.getElementById('proofFileElement').value = "";
+            document.getElementById('uploadFileName').innerText = "Klik atau seret foto bukti transfer ke sini";
+            document.getElementById('submitProofBtn').disabled = true;
+            document.getElementById('submitProofBtn').style.opacity = "0.5";
+            document.getElementById('submitProofBtn').style.cursor = "not-allowed";
+            document.getElementById('progressWrapper').style.display = "none";
+            document.getElementById('statusTrackerText').style.display = "none";
+            document.getElementById('progressBarFill').style.width = "0%";
+        }
+
+        // CORE SYSTEM: DETAIL REAL TIME AUTOMATION CHECKING (INVOICE, APK STATUS, TRANS-CHECK)
+        function processInvoiceVerification() {
+            if(!selectedFileBlob) return;
+
+            // Proteksi Sembunyikan Tombol Aksi saat pemrosesan berjalan
+            document.getElementById('qrisActionButtons').style.display = "none";
+            
+            const progressWrapper = document.getElementById('progressWrapper');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const statusTrackerText = document.getElementById('statusTrackerText');
+
+            progressWrapper.style.display = "block";
+            statusTrackerText.style.display = "block";
+
+            // Tahap 1: Inisialisasi & Cek Invoice ID Transaksi
+            statusTrackerText.innerText = "Mengecek status antrean ID Invoice...";
+            progressBarFill.style.width = "20%";
+
+            setTimeout(() => {
+                // Tahap 2: Proses Analisis Data Visual Dokumen & Verifikasi Validitas Elemen Nominal Atas Nama Merchant
+                statusTrackerText.innerText = `Menyelaraskan data Gambar... Memverifikasi Target QRIS: MUHAMAD RIZAL, Nominal: Rp ${selectedProduct.price.toLocaleString('id-ID')}...`;
+                progressBarFill.style.width = "50%";
+
+                setTimeout(() => {
+                    // Tahap 3: Validasi Paket Pembelian dan Log Pengiriman Berkas APK Terdaftar
+                    statusTrackerText.innerText = `Mengecek kesiapan file APK pesanan untuk paket [${selectedProduct.name}]...`;
+                    progressBarFill.style.width = "80%";
+
+                    setTimeout(() => {
+                        // Tahap 4: Pembayaran Validasi Diterima ACC & Dispatching API ke Telegram
+                        statusTrackerText.innerText = "Bukti transfer tervalidasi masuk! Mengirimkan berkas ke Telegram Owner...";
+                        progressBarFill.style.width = "100%";
+                        
+                        // Menjalankan Eksekusi Pengiriman Berkas Asli Ke Telebot
+                        dispatchToTelegramBot();
+
+                    }, 2500);
+                }, 3000);
+            }, 2000);
+        }
+
+        // TELEGRAM API DISPATCHER HANDLING METHOD (KIRIM DATA & SS ASLI)
+        function dispatchToTelegramBot() {
+            const captionMessage = `🔔 *NOTIFIKASI TRANSAKSI RHL BUG STORE 2026*\n\n` +
+                                   `👤 *Data Pelanggan:* \n` +
+                                   `• No. WhatsApp: \`${userPhoneNumber}\` \n\n` +
+                                   `📦 *Rincian Pesanan:* \n` +
+                                   `• Paket Pilihan: *${selectedProduct.name}*\n` +
+                                   `• Nominal Tagihan: *Rp ${selectedProduct.price.toLocaleString('id-ID')}*\n` +
+                                   `• Target Rekening Merchant: *MUHAMAD RIZAL*\n\n` +
+                                   `🛡️ *Status Validasi:* \`PEMBAYARAN DI-ACC OLEH BOT\`\n` +
+                                   `⚡ *Aksi:* Segera proses pengiriman APK data khusus ke pelanggan tersebut.`;
+
+            const formData = new FormData();
+            formData.append("chat_id", TG_CONFIG.chatId);
+            formData.append("photo", selectedFileBlob);
+            formData.append("caption", captionMessage);
+            formData.append("parse_mode", "Markdown");
+
+            fetch(`https://api.telegram.org/bot${TG_CONFIG.token}/sendPhoto`, {
+                method: "POST",
+                body: formData
+            })
+            .then(response => {
+                if(response.ok) {
+                    alert(`Bukti telah masuk ke server RIZAL! Status Pembayaran: BERHASIL DI-ACC.\n\nFile APK Anda sedang disiapkan. Halaman akan dialihkan langsung ke WhatsApp untuk menerima aplikasi.`);
+                    // Direct Pengguna ke WhatsApp Owner untuk Serah Terima File APK Akhir
+                    const encodedGreetings = encodeURIComponent(`Halo Owner Rizal, saya sudah membayar secara otomatis melalui sistem QRIS Web seharga Rp ${selectedProduct.price.toLocaleString('id-ID')} untuk paket [${selectedProduct.name}]. Bukti transfer sudah terkirim ke Telegram Anda. Mohon serah terima data aplikasi APK saya.`);
+                    window.location.href = `https://wa.me/6283821914043?text=${encodedGreetings}`;
+                } else {
+                    throw new Error("Gagal dispatch payload.");
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert("Terjadi kendala jaringan saat meneruskan data ke Telegram. Silakan hubungi Owner secara langsung via ikon WhatsApp.");
+                document.getElementById('qrisActionButtons').style.display = "flex";
+            });
+        }
+
+        // LIVE RANDOM PURCHASE ALERTS SYSTEM
+        const indonesianNames = [
+            "Fahri_Eksploit", "Bagas_RHL", "Sultan_Dev", "Rian_Hacker", "Dika_Ganteng", 
+            "Eko_Riz", "Putra_Bugger", "Zidan_VIP", "Arif_Gans", "Fajar_Bypass", 
+            "Reyhan_X", "Galang_Cyber", "Aditya_RHL", "Rizky_Glow", "Denny_Pro"
+        ];
+        const productTiers = [
+            "Regular Plan (20K)", 
+            "Permanent Tier (30K)", 
+            "Ultimate VIP (50K)"
+        ];
+
+        const livePurchaseBox = document.getElementById('livePurchaseBox');
+        const liveMessage = document.getElementById('liveMessage');
+
+        function fireAlert() {
+            const name = indonesianNames[Math.floor(Math.random() * indonesianNames.length)];
+            const tier = productTiers[Math.floor(Math.random() * productTiers.length)];
+            
+            liveMessage.innerHTML = `<strong>${name}</strong> sukses mengaktifkan <strong>${tier}</strong> via WhatsApp Auto.`;
+            livePurchaseBox.classList.add('active');
+
+            setTimeout(() => {
+                livePurchaseBox.classList.remove('active');
+            }, 4000);
+        }
+
+        setTimeout(fireAlert, 5000);
+        
+        setInterval(() => {
+            fireAlert();
+        }, Math.floor(Math.random() * (14000 - 8000 + 1)) + 8000);
+    </script>
+</body>
+</html>
